@@ -4,9 +4,15 @@ import json
 from google import genai
 from config import Config
 
-# Initialize Gemini client
-client = genai.Client(api_key=Config.GEMINI_API_KEY)
 MODEL = "gemini-2.0-flash"
+
+
+def get_gemini_client():
+    """Return a Gemini client when an API key is configured."""
+    if not Config.GEMINI_API_KEY:
+        return None
+
+    return genai.Client(api_key=Config.GEMINI_API_KEY)
 
 
 def generate_verdict(analysis_results, repo_info):
@@ -14,6 +20,10 @@ def generate_verdict(analysis_results, repo_info):
     Send analysis data to Gemini AI and get a structured verdict.
     Returns: overall_score, letter_grade, ai_summary, ai_verdict, per-category scores.
     """
+    client = get_gemini_client()
+    if client is None:
+        return _fallback_response(analysis_results)
+
     prompt = _build_prompt(analysis_results, repo_info)
 
     try:
